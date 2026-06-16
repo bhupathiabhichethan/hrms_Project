@@ -1,0 +1,21 @@
+encashment=the conversion of unused paid employee leaves into cash payments.
+statutory component=This salary component is NOT a government-mandated deduction/component.
+Paid Leave=Employee takes leave BUT still gets salary
+LWP=leave without pay(unpaid leave)
+LOP=loss of pay
+
+Metadata means:
+information ABOUT the file
+Examples:
+{
+  "organizationId": "...",
+  "branchId": "...",
+  "employeeId": "...",
+  "documentType": "PAN",
+  "documentName": "PAN Card",
+  "issueDate": "2026-01-01",
+  "expiryDate": "2035-01-01",
+  "remarks": "Verified PAN",
+  "createdBy": "..."
+}
+

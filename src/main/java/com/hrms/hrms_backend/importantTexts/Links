@@ -1,0 +1,24 @@
+1.payroll is linked with attendance and leave module
+
+2.onboarding is linked with employee creation
+Candidate
+↓
+Application
+↓
+Interview
+↓
+Offer Letter
+↓
+Offer Accepted
+↓
+Onboarding Started
+↓
+Tasks Completed
+↓
+Joining Day
+↓
+Employee Created
+↓
+Employee Linked To Onboarding
+↓
+Employee Lifecycle Starts

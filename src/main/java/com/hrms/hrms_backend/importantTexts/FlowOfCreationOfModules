@@ -1,0 +1,1173 @@
+1.Employee module is created with all type of files which are related to the employee module like entity,controller and so on..
+->For security purpose to store details like bank account of employee we used secrete key for encryption and created a file in util folder
+->For each module the flow of creation of files is:entity->dto->mapper->repository->service(interface+implementation)->controller
+
+2.Department module is created after the employee module is created.
+
+3.Job module is created after the department module is created.
+Job → Software Engineer
+Position →
+    Junior Software Engineer
+    Senior Software Engineer
+    Tech Lead
+->job module is reusable and a job can be present in number of departments so that is why we didnt include department_id in job module
+
+4.Position module is created after the job module is created.
+->Headcount validation done
+
+5.Manager Hierarchy
+Who is the employee?
+Who is the manager?
+Who approves requests?
+Who reports to whom?
+Employee → Manager → Senior Manager → HR Head / Admin
+- Assign manager to employee
+- Validate manager exists
+- Prevent employee from being their own manager
+- Get direct subordinates
+- Get full reporting tree
+- Use this later for leave approval and attendance approval
+
+6.Leave module is created after the implementation of manager hierarchy
+Employee applies leave
+        ↓
+System finds employee.managerId
+        ↓
+Leave request goes to manager
+        ↓
+Manager approves / rejects
+        ↓
+Leave balance updates
+6(a).LeaveType created :It stores company leave rules
+6(b).LeaveRequest created:It stores actual employee leave applications.
+-HR creates leave type
+   LeaveTypeRequestDTO
+        ↓
+   LeaveType (DB)
+        ↓
+   LeaveTypeResponseDTO
+
+- Employee applies leave
+   LeaveRequestApplyDTO
+        ↓
+   LeaveRequest (status = APPLIED)
+        ↓
+   LeaveRequestResponseDTO
+
+- Manager reviews leave
+   LeaveReviewRequestDTO
+        ↓
+   Update LeaveRequest (status changed)
+        ↓
+   LeaveRequestResponseDTO
+
+7.Attendance module after the creation of leave module
+Employee clicks Check-In
+        ↓
+System stores raw punch in attendance_raw_logs
+        ↓
+System creates/updates attendance daily summary
+        ↓
+Employee clicks Check-Out
+        ↓
+System stores another raw punch
+        ↓
+System calculates working hours
+        ↓
+Attendance status becomes PRESENT / HALF_DAY / ABSENT
+7(a).shift                  → Office timing setup
+7(b).work_schedule           → Which employee follows which shift
+7(c).attendance_raw_logs     → Every IN/OUT punch
+7(d).attendance              → Final daily summary
+7(e).attendance_regularization → Correction request if punch mistake happens
+Employee → requests correction
+        ↓
+attendance_regularization (PENDING)
+
+Manager → reviews
+        ↓
+If APPROVED:
+    ✔ update attendance_regularization
+    ✔ update attendance (actual fix)
+
+If REJECTED:
+    ✔ only update attendance_regularization
+
+8.payroll module is created after the creation of attendance module
+Employee salary structure
+        ↓
+Monthly payroll processing
+        ↓
+Earnings + deductions calculated
+        ↓
+Net salary generated
+        ↓
+Payslip created
+        ↓
+GL posting for finance
+-------------------------
+HR creates salary components
+        ↓
+HR assigns salary components to employee
+        ↓
+HR creates pay cycle
+        ↓
+System processes payroll for employee
+        ↓
+System calculates:
+    gross salary
+    total deductions
+    net salary
+        ↓
+Payroll record saved
+        ↓
+Payslip generated
+        ↓
+GL posting created
+
+9.Recruitment module is create after the creation of payroll module and no link implemented between payroll+attendance and payroll+leave
+HR creates candidate(If a person sends resume to company ,Hr store details in system)
+↓
+HR creates job posting(HR creates job opening)
+↓
+Candidate applies(candidate apply for that job)
+↓
+HR schedules interview
+↓
+Interviewer submits feedback
+↓
+HR creates offer letter
+↓
+Offer status updated
+-------------
+CandidateCreateRequestDTO
+        ↓
+Candidate
+
+JobPostingCreateRequestDTO
+        ↓
+JobPosting
+
+ApplicationCreateRequestDTO
+        ↓
+Application
+
+InterviewScheduleRequestDTO
+        ↓
+Interview
+
+InterviewFeedbackRequestDTO
+        ↓
+Update Interview
+
+OfferLetterCreateRequestDTO
+        ↓
+OfferLetter
+
+OfferStatusUpdateRequestDTO
+        ↓
+Update OfferLetter
+
+10.OnBoarding module is created after the creation of Recruitment module
+THE FLOW OF ONBOARDING:
+Offer ACCEPTED
+        ↓
+Create onboarding
+        ↓
+Create onboarding tasks
+        ↓
+HR marks tasks completed
+        ↓
+Employee onboarding completed
+--------------------------
+Recruitment Module
+--------------------------------
+Candidate Applied
+↓
+Interview Cleared
+↓
+Offer Accepted
+
+Onboarding Module
+--------------------------------
+Create Onboarding
+↓
+Assign Buddy
+↓
+Create Tasks
+↓
+Complete Tasks
+↓
+Orientation
+↓
+Joining
+↓
+Onboarding Completed
+Employee Module
+Employee officially active
+->Recruitment and onboarding are linked and onboarding is created if and if offer letter is accepted
+->onboarding and employee module are connected
+
+11.Performance module is created after the creation of onboarding module
+Employee
+    ↓
+Goal
+    ↓
+Performance Review
+    ↓
+Feedback
+    ↓
+Development Plan
+entity/
+  ReviewCycle.java
+  Goal.java
+  PerformanceReview.java
+  Feedback.java
+  DevelopmentPlan.java
+
+dto/request/
+  ReviewCycleRequestDTO.java
+  GoalRequestDTO.java
+  PerformanceReviewRequestDTO.java
+  FeedbackRequestDTO.java
+  DevelopmentPlanRequestDTO.java
+
+dto/response/
+  ReviewCycleResponseDTO.java
+  GoalResponseDTO.java
+  PerformanceReviewResponseDTO.java
+  FeedbackResponseDTO.java
+  DevelopmentPlanResponseDTO.java
+
+mapper/
+  PerformanceMapper.java
+
+repository/
+  ReviewCycleRepository.java
+  GoalRepository.java
+  PerformanceReviewRepository.java
+  FeedbackRepository.java
+  DevelopmentPlanRepository.java
+
+service/interfaces/
+  PerformanceServiceInterface.java
+
+service/implementations/
+  PerformanceServiceImplementation.java
+
+controller/
+  PerformanceController.java
+
+Recruitment
+↓
+Onboarding
+↓
+Employee
+↓
+Attendance
+↓
+Leave
+↓
+Payroll
+↓
+Performance Management
+but no link had built between payroll with attendance and leave
+
+12.Payroll=attendance+leave
+->we have made the changes in script
+
+ALTER TABLE leave_type
+ADD COLUMN IF NOT EXISTS paid_leave BOOLEAN DEFAULT TRUE;
+ALTER TABLE payroll
+ADD COLUMN IF NOT EXISTS present_days INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS absent_days INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS paid_leave_days INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS unpaid_leave_days INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS payable_days INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS lop_days INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS lop_deduction NUMERIC(12,2) DEFAULT 0,
+ADD COLUMN IF NOT EXISTS overtime_hours NUMERIC(12,2) DEFAULT 0,
+ADD COLUMN IF NOT EXISTS overtime_amount NUMERIC(12,2) DEFAULT 0;
+
+->we added :private Boolean paidLeave; in leaveType
+->we added :
+payableDays
+lopDays
+lopDeduction
+overtimeAmount
+overtimeHours
+presentDays
+absentDays
+paidLeaveDays
+unpaidLeaveDays in payroll
+
+->we created PayrollCalculationServiceImplementation  ,response dto and interface to calculate overall salary
+Flow of payroll calculation using example
+# Step 1: Create Leave Types
+
+You created:
+
+```text
+Sick Leave → paidLeave = true
+Leave Without Pay → paidLeave = false
+```
+
+Meaning:
+
+```text
+Sick Leave does not cut salary.
+LWP cuts salary.
+```
+
+So payroll can now identify **paid leave vs unpaid leave**.
+
+# Step 2: Create Salary Components
+
+You created:
+
+```text
+Basic Salary → EARNING → 25000
+HRA → EARNING → 5000
+PF → DEDUCTION → 2000
+```
+
+So payroll understands:
+
+```text
+Gross Salary = 25000 + 5000 = 30000
+Normal Deduction = 2000
+```
+
+# Step 3: Create Pay Cycle
+
+You created:
+
+```text
+Monthly Payroll
+May 1 to May 31
+Pay day = 5
+```
+
+This tells payroll:
+
+```text
+Calculate salary for this period.
+```
+
+# Step 4: Assign Salary Structure
+
+You assigned those components to the employee:
+
+```text
+Basic = 25000
+HRA = 5000
+PF = 2000
+effectiveFrom = 2026-05-01
+```
+
+So for May payroll, this salary structure is active.
+
+# Step 5: Punch Attendance
+
+You punched:
+
+```text
+IN  = 2026-05-01 09:00
+OUT = 2026-05-01 19:00
+```
+
+System calculated:
+
+```text
+Working hours = 10
+Overtime = 2 hours
+Status = PRESENT
+```
+
+Because normal working hour logic is 8 hours.
+
+# Step 6: Apply Leave
+
+You applied:
+
+```text
+Leave Type = LWP
+Date = 2026-05-10
+Days = 1
+```
+
+Since LWP has:
+
+```text
+paidLeave = false
+```
+
+payroll treats it as salary deduction.
+
+# Step 7: Approve Leave
+
+Manager approved the leave.
+
+Only approved leaves affect payroll, so now this LWP became valid for salary calculation.
+
+# Step 8: Process Payroll
+
+Payroll did this:
+
+```text
+Gross Salary = 30000
+PF Deduction = 2000
+LWP Days = 1
+LOP Days = 1
+Overtime Hours = 2
+```
+
+Calculation:
+
+```text
+Per Day Salary = 30000 / 31 = 967.74
+LOP Deduction = 967.74 × 1 = 967.74
+
+Per Hour Salary = 967.74 / 8 = 120.97
+Overtime Amount = 2 × 120.97 × 1.5 = 362.91
+```
+
+Final:
+
+```text
+Net Salary = 30000 - 2000 - 967.74 + 362.91
+Net Salary = 27395.17
+```
+
+So the flow is:
+
+```text
+Leave Type tells paid/unpaid
+Salary Structure gives earnings/deductions
+Attendance gives overtime
+Approved Leave gives LOP
+Payroll combines all and saves final salary
+```
+Employee salary structure
+        ↓
+Attendance records
+        ↓
+Approved leaves
+        ↓
+PayrollCalculationService
+        ↓
+Payroll saved
+        ↓
+Payslip generated
+        ↓
+GL posting generated
+
+13.After the creation of payroll link with attendance and leave module next implemented module is leave balance management
+
+14.For every absent it is thinking that employee had not come but it may be holiday or weekoff
+so now we gonna implement Holiday calender and weekend policy
+->Till now holiday calender runs only after the attendance punch ,to avoid we built attendance auto processing
+Excellent question.
+THIS is exactly why we need the next module:
+
+# Attendance Auto Processing
+
+Right now your system works like this:
+
+```text id="6vjlwm"
+Employee punches
+→ attendance row created
+```
+
+But if employee does NOT punch:
+
+```text id="jlwm2e"
+No attendance row exists
+```
+
+Then:
+
+```text id="jlwm7g"
+Holiday logic never runs
+```
+
+because there is no attendance record.
+
+# CURRENT SITUATION
+
+Suppose:
+
+```text id="jlwm5m"
+2026-01-26 = Republic Day
+```
+
+Employee does NOT punch.
+
+Currently:
+
+```text id="jlwm8t"
+No attendance row
+```
+
+So payroll cannot know:
+
+```text id="jlwm0d"
+Holiday?
+Absent?
+Weekend?
+```
+
+This is why enterprise HRMS systems run:
+
+```text id="jlwm3r"
+Daily Attendance Auto Processing Job
+```
+
+# WHAT AUTO PROCESSOR DOES
+
+At end of day:
+
+```text id="jlwm9l"
+System fetches all employees
+```
+
+For EACH employee:
+
+```text id="jlwm2v"
+Attendance exists?
+```
+
+# IF YES
+
+Do nothing.
+
+# IF NO
+
+System checks:
+
+```text id="jlwm4b"
+1. Approved leave?
+        → ON_LEAVE
+
+2. Holiday?
+        → HOLIDAY
+
+3. Weekend?
+        → WEEKEND
+
+4. Else
+        → ABSENT
+```
+
+Then system AUTO creates attendance rows.
+
+# EXAMPLE
+
+Employee:
+
+```text id="jlwm6c"
+Rohit
+```
+
+Date:
+
+```text id="jlwm1x"
+2026-01-26
+```
+
+No punch.
+
+Auto processor runs:
+
+```text id="jlwm7z"
+Is holiday?
+→ YES
+```
+
+System creates:
+
+```text id="jlwm5y"
+status = HOLIDAY
+workingHours = 0
+```
+
+Now payroll correctly ignores salary deduction.
+
+# WITHOUT AUTO PROCESSOR
+
+Payroll problem:
+
+```text id="jlwm8m"
+No row
+→ undefined state
+```
+
+# WITH AUTO PROCESSOR
+
+Every employee gets status daily:
+
+```text id="jlwm0u"
+PRESENT
+ABSENT
+HOLIDAY
+WEEKEND
+ON_LEAVE
+HALF_DAY
+```
+
+This is actual enterprise attendance architecture.
+
+# SO CURRENT HOLIDAY LOGIC IS USED IN TWO PLACES
+
+# 1. During Punch
+
+If employee punches on holiday:
+
+```text id="jlwm2n"
+status = HOLIDAY
+```
+
+# 2. During Auto Processing
+
+If employee DOES NOT punch:
+
+```text id="jlwm3u"
+auto-create HOLIDAY attendance
+```
+
+Second one is the important enterprise flow.
+
+Yes. Here is what we completed recently, step by step.
+
+# 1. Payroll Integration Phase
+
+Purpose:
+
+```text
+Payroll should not be static.
+Payroll should calculate salary using attendance, leave, overtime and LOP.
+```
+
+Files changed/created:
+
+```text
+LeaveType.java
+Payroll.java
+AttendanceRepository.java
+LeaveRequestRepository.java
+PayrollCalculationResponseDTO.java
+PayrollCalculationServiceInterface.java
+PayrollCalculationServiceImplementation.java
+PayrollServiceImplementation.java
+```
+
+What we added:
+
+```text
+✔ paidLeave field in LeaveType
+✔ payroll breakdown fields
+✔ attendance date-range fetching
+✔ approved leave overlap fetching
+✔ payroll calculation engine
+```
+
+Now payroll calculates:
+
+```text
+Net Salary =
+Gross Salary
+- Salary Component Deductions
+- LOP Deduction
++ Overtime Amount
+```
+
+---
+
+# 2. Leave Balance Management
+
+Purpose:
+
+```text
+Track how many paid leaves an employee has, used, and remaining.
+```
+
+Files created:
+
+```text
+LeaveBalance.java
+LeaveBalanceRepository.java
+LeaveBalanceRequestDTO.java
+LeaveBalanceResponseDTO.java
+LeaveBalanceMapper.java
+LeaveBalanceServiceInterface.java
+LeaveBalanceServiceImplementation.java
+LeaveBalanceController.java
+```
+
+Files changed:
+
+```text
+LeaveServiceImplementation.java
+```
+
+What we added:
+
+```text
+✔ Opening balance
+✔ Credited leaves
+✔ Used leaves
+✔ Remaining leaves
+✔ Carry-forward leaves
+✔ Encashable leaves
+✔ Paid leave approval reduces balance
+✔ Insufficient balance validation
+```
+
+Important flow:
+
+```text
+Employee applies paid leave
+Manager approves
+System checks leave balance
+If enough balance → approve and deduct balance
+If not enough → throw insufficient balance error
+```
+
+Unpaid leave does not reduce leave balance. Payroll handles it as LOP.
+
+---
+
+# 3. Holiday Calendar Module
+
+Purpose:
+
+```text
+Company holidays should not become salary deduction days.
+```
+
+Files created:
+
+```text
+HolidayCalendar.java
+HolidayCalendarRepository.java
+HolidayCalendarRequestDTO.java
+HolidayCalendarResponseDTO.java
+HolidayCalendarMapper.java
+HolidayCalendarServiceInterface.java
+HolidayCalendarServiceImplementation.java
+HolidayCalendarController.java
+```
+
+What we added:
+
+```text
+✔ Holiday name
+✔ Holiday date
+✔ Holiday type
+✔ Optional holiday flag
+✔ Branch-wise holiday list
+✔ Holiday create API
+✔ Holiday get API
+```
+
+Example:
+
+```text
+2026-01-26 → Republic Day → HOLIDAY
+# 4. Attendance Holiday/Weekend Integration
+Purpose:
+Attendance should understand holiday and weekend instead of treating everything as absence.
+Files changed:
+AttendanceServiceImplementation.java
+Attendance.java
+What we added:
+✔ Holiday check
+✔ Basic Saturday/Sunday weekend check
+✔ Holiday status
+✔ Weekend status
+✔ Safer default attendance status = ABSENT
+Current logic:
+If date exists in holiday calendar → HOLIDAY
+If Saturday/Sunday → WEEKEND
+If punch completed → PRESENT / HALF_DAY
+Important note:
+Weekend policy is currently hardcoded as Saturday + Sunday.
+Later we will make it branch-wise configurable.
+# 5. Attendance Auto Processing
+Purpose:
+If employee does not punch, system should still create attendance record.
+Files created:
+AttendanceAutoProcessRequestDTO.java
+Files changed:
+AttendanceServiceInterface.java
+AttendanceServiceImplementation.java
+AttendanceController.java
+AttendanceRepository.java
+LeaveRequestRepository.java
+EmployeeRepository.java
+What we added:
+✔ Auto process attendance API
+✔ Fetch all employees in branch
+✔ Skip employees who already have attendance
+✔ Check approved leave
+✔ Check holiday
+✔ Check weekend
+✔ Else mark absent
+Auto process flow:
+Run POST /api/attendance/auto-process
+        ↓
+System checks all employees
+        ↓
+If attendance already exists → skip
+        ↓
+If approved leave exists → ON_LEAVE
+        ↓
+If holiday exists → HOLIDAY
+        ↓
+If Saturday/Sunday → WEEKEND
+        ↓
+Else → ABSENT
+# Final Current HRMS Flow
+Now your HRMS supports:
+Leave Type
+   ↓
+Leave Balance
+   ↓
+Leave Request Approval
+   ↓
+Attendance / Holiday / Weekend / Leave
+   ↓
+Payroll Calculation
+   ↓
+Payslip
+   ↓
+GL Posting
+# Current Completed Features
+✔ Paid leave
+✔ Unpaid leave
+✔ LOP
+✔ Leave balance deduction
+✔ Attendance punch
+✔ Attendance regularization
+✔ Holiday calendar
+✔ Basic weekend logic
+✔ Attendance auto processing
+✔ Overtime calculation
+✔ Attendance-linked payroll
+✔ Leave-linked payroll
+✔ Payslip generation
+✔ GL posting
+# Why this is important
+Before:
+Payroll = salary components only
+Now:
+Payroll = salary + attendance + leave + holiday + weekend + overtime + LOP
+This is a big enterprise-level upgrade.
+
+
+15.Till now we just implemented holidaycalendar and weekend policy but here weekend policy is not different ,it is same for all branches so
+next implementation is to create weekend policy which should be different for different branches and organizations
+->Create Weekend entity and make changes in script.
+->All the files are crated related to weekend policy and integrated with attedanceserviceimplementation
+
+16.Scheduled Attendance Automation is created after the weekend policy it means attedance is calculated automaticcaly without hr or manager for a particular period or time
+Currently:
+Admin manually calls:
+POST /api/attendance/auto-process
+Enterprise systems instead do:
+Every night at 11:59 PM
+↓
+System automatically processes attendance
+
+
+
+17.Now Employee self service(ESS):
+Employee Portal (ESS)
+        ↓
+Manager Portal
+        ↓
+HR Portal
+        ↓
+Admin Portal
+--------------------
+ESS Phase Architecture
+1. Authentication
+
+Example:
+
+Logged-in employee identity
+2. Role-Based Authorization
+
+Roles:
+
+EMPLOYEE
+MANAGER
+HR
+ADMIN
+3. Self APIs
+
+Examples:
+
+GET /api/ess/my-attendance
+GET /api/ess/my-payroll
+GET /api/ess/my-leaves
+POST /api/ess/apply-leave
+4. Employee Portal Flows
+
+Employee can:
+
+View attendance
+Apply leave
+View leave balance
+Download payslip
+View performance reviews
+Request regularization
+5. Manager Portal
+
+Manager can:
+
+Approve leaves
+Approve regularization
+View team attendance
+View subordinate hierarchy
+6. HR/Admin Portal
+
+HR can:
+
+Manage employees
+Process payroll
+Configure policies
+Run reports
+---------------------
+STEPS:
+->now our system problem is:Another employee can see someone else's payroll,so to solve this we need to implement ESS
+->employee login->Backend verifies credentials->if correct JWT token generated and this toke contains:userId ,employeeId,role,organizationId
+->Frontend sends token in every API
+->Backend extracts logged-in user from token.
+  Now backend ALREADY knows:
+  This request belongs to Rohit
+  employeeId = 334bfd...
+  role = EMPLOYEE
+  So frontend NO LONGER sends employeeId.
+--------------------------------
+->We need app_user table because in employee table ,stores hr data like:name,department,salary,position,manager...
+but but authentication data should be separate professionally.so app_user table purpose is Authentication + Authorization
+ Employee
+     ↓ linked with
+ AppUser
+ Not every system user is employee,he might be hr or manager also that details will
+ JWT token means json web token ,it is basically digital id card after login.
+a)Phase 1:Security setup
+->here app_user entity table ,Repository,JWT utility,spring security configuration,password encryption,login api,
+Frontend JSON
+        ↓
+RegisterUserRequestDTO
+        ↓
+AuthController
+        ↓
+AuthServiceInterface
+        ↓
+AuthServiceImplementation
+        ↓
+AppUserRepository
+        ↓
+Database
+        ↓
+AppUser entity
+        ↓
+AuthMapper
+        ↓
+AppUserResponseDTO
+        ↓
+Frontend
+
+Frontend JSON
+        ↓
+LoginRequestDTO
+        ↓
+AuthController
+        ↓
+AuthServiceImplementation
+        ↓
+AppUserRepository
+        ↓
+Password validation
+        ↓
+LoginResponseDTO
+        ↓
+Frontend
+-----------------
+->Password stored securely using BCrypt
+  Real JWT token generated
+
+SecurityConfig
+        ↓
+PasswordEncoder
+        ↓
+AuthServiceImplementation.registerUser()
+
+JwtService
+        ↓
+AuthServiceImplementation.login()
+        ↓
+LoginResponseDTO
+----------------
+->CurrentUserService in implemented to avoid of extraction of token at all api's
+Now we will build the first real ESS API.
+GET /api/ess/my-profile
+->ESSleaveRequestDTO created to apply leave from the user ,it is extrenal dto and leaveapplyrequestdto os external dto
+when user apply for leave inside essservice oimplementation it is linked with external dto
+->managerLeaveReviewRequestDTO is created to approve the pending leaves using JWT istead of using api leavea approve with body reviewerId and comments it only use comments
+so based on the request service is created and controller also creatd.
+
+TIll now we created
+Employee ESS:
+My Profile
+My Attendance
+My Leave Balance
+Apply Leave
+My Leaves
+
+Manager ESS:
+Team Members
+Pending Leaves
+Approve Leave
+Reject Leave
+Team Attendance
+
+Security Architecture:
+JWT Authentication
+Current logged-in user handling
+Role-based workflow foundation
+Manager hierarchy validation
+
+------------------------------
+18.Notification module ic created and integrated with leave module
+
+19.After the notification module is created we implemented autherization for each end point,
+only autherized people can hava acess to the end points
+
+Manager → can approve leave, see team attendance
+HR/Admin → can process payroll, generate payslips
+Employee → can view/download own payslip
+
+---------------------------
+Rules:
+ESSController              → EMPLOYEE, MANAGER, HR, ADMIN
+ManagerController          → MANAGER, HR, ADMIN
+PayrollController          → HR, ADMIN
+EmployeeController         → HR, ADMIN
+AttendanceController       → HR, ADMIN, MANAGER
+LeaveController            → HR, ADMIN, MANAGER
+RecruitmentController      → HR, ADMIN
+OnboardingController       → HR, ADMIN
+PerformanceController      → HR, ADMIN, MANAGER
+NotificationController     → EMPLOYEE, MANAGER, HR, ADMIN
+HolidayCalendarController  → HR, ADMIN
+WeekendPolicyController    → HR, ADMIN
+LeaveBalanceController     → HR, ADMIN
+-------------------
+19.After the Autharization ,dashboard is created
+
+20.Hr dashboard is created
+
+21.audit log module
+
+22.Employee document module
+
+23.Emergency contact module
+
+24.Asset management module
+We added Asset script
+Laptop assigned
+ID card assigned
+Monitor issued
+Asset returned
+Damaged asset
+Pending return during resignation
+
+25.Exit management
+script added
+Employee resigns
+↓
+Manager reviews
+↓
+HR reviews
+↓
+Asset clearance
+↓
+Final settlement
+↓
+Exit completed
+
+26.Password forgot concept is created
+
+27.Notification module is modified like when a message is read and it cant read once again.
+
+28.Employee document should need modification
+CURRENT SITUATION
+
+Right now your system does this:
+
+Frontend sends filePath manually
+↓
+DB stores filePath
+
+But enterprise systems do:
+
+Frontend uploads actual file
+↓
+Backend stores file physically
+↓
+Backend generates filePath automatically
+↓
+DB stores generated path
+--------------------------
+Frontend uploads actual file
++
+sends document metadata
+        ↓
+EmployeeDocumentController
+        ↓
+EmployeeDocumentServiceImplementation
+        ↓
+FileStorageServiceImplementation
+        ↓
+Physical file stored in uploads/documents
+        ↓
+Generated file path returned
+        ↓
+EmployeeDocument entity stores generated path
+        ↓
+DB save
+        ↓
+Audit log created
+        ↓
+Notification created
+        ↓
+Response returned
+------------------
+FileStorageService
+handles:
+physical storage
+
+EmployeeDocumentService
+handles:
+business logic
+This is clean enterprise architecture.
+
+29.File validation is added to filestorageserviceimplementation
+✅ Max file size validation
+✅ Allowed MIME type validation
+Allowed:
+PDF PNG JPG JPEG DOCX
+Blocked:
+EXE JS BAT ZIP APK
+✅ Safe filename validation
+
+30.File Metadata Enhancement
+   We will add:
+   ✅ originalFileName
+   ✅ storedFileName
+   ✅ contentType
+   ✅ fileSize

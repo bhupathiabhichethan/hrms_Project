@@ -1,0 +1,85 @@
+#server:
+#  port: 8080
+#
+#spring:
+#  application:
+#    name: hrms-backend
+#
+#  datasource:
+#    url: jdbc:postgresql://db.gwydjafyjrcraprbwjsm.supabase.co:5432/postgres
+#    username: postgres
+#    password: jataime451621
+#    driver-class-name: org.postgresql.Driver
+#
+#  jpa:
+#    hibernate:
+#      ddl-auto: none   # important (we already created tables)
+#    show-sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true
+#    database-platform: org.hibernate.dialect.PostgreSQLDialect
+#
+#springdoc:
+#  swagger-ui:
+#    path: /swagger-ui.html
+#
+#app:
+#  security:
+#    secret-key: AbhiChethanHRMSKey12345678901234
+
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: hrms-backend
+
+  datasource:
+    url: jdbc:postgresql://aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
+    username: postgres.gwydjafyjrcraprbwjsm
+    password: jataime451621
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: bhupathiabhichethan@gmail.com
+    password: umai qqbs obde cdof
+
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  security:
+    secret-key: AbhiChethanHRMSKey12345678901234
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+hrms:
+  scheduler:
+    organization-id: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa
+    branch-id: bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb
+
+jwt:
+  secret: "my-hrms-super-secret-key-for-jwt-token-generation-please-change-this"
+  expiration: 86400000
+
+payslip:
+  upload-dir: uploads/payslips

@@ -1,0 +1,318 @@
+# Employee (ESS) Functions
+
+Employee can access only their own data using JWT.
+
+## Profile & ESS
+
+```text
+View My Profile
+View My Attendance
+View My Leave Balance
+View My Leaves
+Apply Leave
+View My Payrolls
+View My Payslips
+Download My Payslip PDF
+View My Notifications
+Mark Notification as Read
+```
+
+---
+
+## Documents
+
+```text
+View My Documents
+View My Current Documents
+```
+
+---
+
+## Profile Update Workflow
+
+```text
+Request Profile Update
+View My Profile Update Requests
+```
+
+---
+
+# Manager Functions
+
+Manager can manage only their team/subordinates.
+
+## Team Management
+
+```text
+View Team Members
+View Team Attendance
+View Pending Leave Requests
+Approve Team Leave
+Reject Team Leave
+```
+
+---
+
+## Manager Dashboard
+
+```text
+View Team Dashboard
+View Date-wise Team Dashboard
+```
+
+Dashboard includes:
+
+```text
+Total Team Members
+Present Today
+Absent Today
+On Leave
+Pending Leave Requests
+```
+
+---
+
+# HR Functions
+
+HR manages operational HR workflows.
+
+## Employee Management
+
+```text
+Create Employee
+Update Employee
+Delete Employee
+Assign Manager
+View Hierarchy
+Search Employees
+Pagination
+```
+
+---
+
+## Recruitment
+
+```text
+Create Job Posting
+Manage Candidates
+Manage Applications
+Schedule Interviews
+Create Offers
+Track Recruitment Pipeline
+```
+
+---
+
+## Onboarding
+
+```text
+Create Onboarding
+Manage Onboarding Tasks
+Complete Employee Onboarding
+Convert Candidate to Employee
+```
+
+---
+
+## Attendance Management
+
+```text
+Create Shifts
+Assign Work Schedules
+Punch Attendance
+Auto Process Attendance
+Attendance Regularization Approvals
+View Attendance by Date
+View Employee Attendance
+```
+
+---
+
+## Leave Management
+
+```text
+Create Leave Types
+Approve Leave
+Reject Leave
+View Applied Leaves
+Manage Leave Balance
+```
+
+---
+
+## Payroll Management
+
+```text
+Create Salary Components
+Assign Salary Structures
+Revise Salary Structure
+Create Pay Cycles
+Process Payroll
+Mark Payroll Paid
+Generate Payslip PDF
+Generate Bulk Payslips
+View GL Postings
+```
+
+---
+
+## Documents
+
+```text
+Upload Employee Documents
+Verify Employee Documents
+Delete Documents
+View Document History
+Manage Document Versions
+```
+
+---
+
+## Profile Update Workflow
+
+```text
+View Pending Profile Update Requests
+Approve Profile Update
+Reject Profile Update
+```
+
+---
+
+## Notifications
+
+```text
+Send System Notifications
+View Notifications
+```
+
+---
+
+## Audit & Compliance
+
+```text
+View Audit Logs
+Track Employee Changes
+Track Payroll Changes
+Track Leave Approvals
+Track Document Verification
+```
+
+---
+
+## HR Dashboard
+
+```text
+Total Employees
+Active Employees
+Present/Absent/On Leave
+Pending Leaves
+Pending Regularizations
+Payroll Summary
+```
+
+---
+
+# Admin Functions
+
+Admin has highest-level system access.
+
+Admin can do everything HR can do PLUS:
+
+## Security & Access
+
+```text
+Manage Users
+Manage Roles
+Manage JWT Access
+Manage Authorization
+```
+
+---
+
+## Organization-Level Control
+
+```text
+Organization Setup
+Branch Setup
+Department Setup
+Position Setup
+Job Setup
+```
+
+---
+
+## Full Audit Visibility
+
+```text
+View All Audit Logs
+Security Monitoring
+Compliance Tracking
+```
+
+---
+
+## System Governance
+
+```text
+Cross-module Monitoring
+Full Employee Lifecycle Visibility
+System-wide Reporting
+```
+
+---
+
+# Shared Enterprise Features Across System
+
+## Security
+
+```text
+JWT Authentication
+Role-based Authorization
+Ownership Validation
+```
+
+---
+
+## Auditability
+
+```text
+Audit Logs
+History Tracking
+Action Traceability
+```
+
+---
+
+## Notification System
+
+```text
+Employee Notifications
+Manager Notifications
+HR Notifications
+Workflow Notifications
+```
+
+---
+
+# Current Architecture Status
+
+Your HRMS now includes:
+
+```text
+Recruitment
+Onboarding
+Employee Lifecycle
+Attendance
+Leave
+Payroll
+ESS
+Manager Portal
+HR Dashboard
+Documents
+Notifications
+Audit Logs
+Approval Workflows
+Security Layer
+```
+
+

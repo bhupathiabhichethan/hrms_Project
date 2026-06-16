@@ -1,0 +1,65 @@
+1.Department module
+JWT en-factor,pagination,role based access,searching,sorting,duplicate checking
+2.Job module
+Same as department
+3.Postion module
+4.Employee module
+no branch validation implemented in currentuserservice or in jwt
+5.Leave module
+6,Attendance module
+7.payroll module
+8.performance module:
+HR Creates Review Cycle
+        ↓
+Employee Creates Goal
+        ↓i
+Employee Submits Goal
+        ↓
+Manager Approves Goal
+        ↓
+Employee Updates Progress
+        ↓
+Review Phase Starts
+        ↓
+Performance Review Created
+        ↓
+Employee Self Review
+        ↓
+Manager Review
+        ↓
+System Finalizes Rating
+        ↓
+Feedback
+        ↓
+Development Plan
+
+9.Asset and separation module
+HR Creates Asset
+        ↓
+HR Assigns Asset
+        ↓
+Employee Uses Asset
+        ↓
+Employee Raises Separation Request
+        ↓
+Manager Approval
+        ↓
+HR Approval
+        ↓
+Employee Creates Asset Return Request
+        ↓
+HR Approves Return Request
+        ↓
+HR Completes Return
+        ↓
+All Assets Returned
+        ↓
+HR Updates Clearances
+        ↓
+Complete Exit
+        ↓
+Employee INACTIVE
+        ↓
+EXIT_COMPLETED
+
+
